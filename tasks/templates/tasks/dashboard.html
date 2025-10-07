@@ -1,0 +1,101 @@
+{% extends 'tasks/base.html' %}
+{% load static %}
+
+{% block title %}Панель управления - Менеджер задач{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="dashboard">
+        <div class="dashboard-content">
+        <div class="sidebar">
+            <div class="task-lists-section">
+                <h2>Списки задач</h2>
+                <button id="createListBtn" class="btn btn-primary">Создать список</button>
+                <div id="taskLists" class="task-lists">
+                    <!-- Списки задач будут загружены здесь -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div id="welcomeMessage" class="welcome-message">
+                <h2>Добро пожаловать!</h2>
+                <p>Выберите список задач или создайте новый для начала работы.</p>
+            </div>
+            
+            <div id="taskListContent" class="task-list-content" style="display: none;">
+                <div class="task-list-header">
+                    <h2 id="currentListName">Список задач</h2>
+                    <button id="createTaskBtn" class="btn btn-primary">Добавить задачу</button>
+                </div>
+                
+                <div id="tasksContainer" class="tasks-container">
+                    <!-- Задачи будут загружены здесь -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Модальные окна -->
+<div id="createListModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Создать новый список</h2>
+        <form id="createListForm">
+            <div class="form-group">
+                <label for="listName">Название списка:</label>
+                <input type="text" id="listName" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="listDescription">Описание:</label>
+                <textarea id="listDescription" name="description"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Создать</button>
+        </form>
+    </div>
+</div>
+
+<div id="createTaskModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Добавить задачу</h2>
+        <form id="createTaskForm">
+            <div class="form-group">
+                <label for="taskTitle">Заголовок:</label>
+                <input type="text" id="taskTitle" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="taskDescription">Описание:</label>
+                <textarea id="taskDescription" name="description"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="taskPriority">Приоритет:</label>
+                <select id="taskPriority" name="priority">
+                    <option value="low">Низкий</option>
+                    <option value="medium" selected>Средний</option>
+                    <option value="high">Высокий</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="taskAssignedTo">Исполнитель:</label>
+                <select id="taskAssignedTo" name="assigned_to_id">
+                    <option value="">Не назначен</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="taskDueDate">Срок выполнения:</label>
+                <input type="datetime-local" id="taskDueDate" name="due_date">
+            </div>
+            <button type="submit" class="btn btn-primary">Создать</button>
+        </form>
+    </div>
+</div>
+
+<div id="message" class="message"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/dashboard.js' %}?v=2"></script>
+{% endblock %}

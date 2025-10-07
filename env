@@ -1,0 +1,24 @@
+# Django настройки
+SECRET_KEY=django-insecure-)-b3w)*&*z4^@!(u5@*f1)c_138x10*%vvv$1^3m)h6=r9q^@)
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# Настройки базы данных
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=Kohkau11999
+POSTGRES_DB=tasks_db
+DB_HOST=localhost
+DB_PORT=5432
+
+# Настройки приложения
+APP_HOST=0.0.0.0
+APP_PORT=8000
+
+# Обязательные параметры
+TELEGRAM_BOT_TOKEN=7479789035:AAFdN20yZozatV2e0auO6xGDTluukyt8giY
+TELEGRAM_CHAT_ID=6799341105
+API_ID=29760616
+API_HASH=d94b2c6317ce7ca91e4725430a8edde2
+
+# Статические файлы
+STATIC_ROOT=staticfiles

@@ -1,0 +1,397 @@
+{% extends 'tasks/base.html' %}
+{% load static %}
+
+{% block title %}Уведомления - Менеджер задач{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Заголовок страницы -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="fas fa-bell me-2 text-primary"></i>
+                        Мои уведомления
+                    </h2>
+                    <p class="text-muted mb-0">Управляйте всеми уведомлениями и оставайтесь в курсе событий</p>
+                </div>
+                <div class="btn-group" role="group">
+                    <button class="btn btn-primary btn-custom" onclick="markAllAsRead()">
+                        <i class="fas fa-check-double me-2"></i>
+                        Отметить все
+                    </button>
+                    <button class="btn btn-outline-primary btn-custom" onclick="refreshNotifications()">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Обновить
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Статистика -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stats-card">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-bell fa-2x"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0" id="total-count">{{ notifications|length }}</h4>
+                        <small>Всего уведомлений</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-exclamation-circle fa-2x"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0" id="unread-count">{{ unread_count }}</h4>
+                        <small>Непрочитанных</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0" id="read-count">{{ notifications|length|add:"-"|add:unread_count }}</h4>
+                        <small>Прочитанных</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stats-card" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">
+                <div class="d-flex align-items-center">
+                    <div class="me-3">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0" id="last-update-time">--:--</h4>
+                        <small>Последнее обновление</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Фильтры -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card card-custom">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-0">
+                                <i class="fas fa-filter me-2"></i>
+                                Фильтры
+                            </h6>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="btn-group w-100" role="group">
+                                <button class="btn btn-outline-primary btn-sm active" onclick="filterNotifications('all')">
+                                    Все
+                                </button>
+                                <button class="btn btn-outline-warning btn-sm" onclick="filterNotifications('unread')">
+                                    Непрочитанные
+                                </button>
+                                <button class="btn btn-outline-success btn-sm" onclick="filterNotifications('read')">
+                                    Прочитанные
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Список уведомлений -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card card-custom">
+                <div class="card-body p-0">
+                    {% if notifications %}
+                        <div id="notifications-list">
+                            {% for notification in notifications %}
+                                <div class="notification-item {% if not notification.is_read %}unread{% else %}read{% endif %}" 
+                                     data-notification-id="{{ notification.id }}"
+                                     data-notification-type="{{ notification.notification_type }}"
+                                     data-is-read="{{ notification.is_read|yesno:'true,false' }}">
+                                    <div class="p-4">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-1">
+                                                <div class="notification-icon 
+                                                    {% if notification.notification_type == 'task_assigned' %}task-assigned
+                                                    {% elif notification.notification_type == 'task_overdue' %}task-overdue
+                                                    {% elif notification.notification_type == 'task_due_soon' %}task-due-soon
+                                                    {% else %}default{% endif %}">
+                                                    {% if notification.notification_type == 'task_assigned' %}
+                                                        <i class="fas fa-user-plus"></i>
+                                                    {% elif notification.notification_type == 'task_overdue' %}
+                                                        <i class="fas fa-exclamation-triangle"></i>
+                                                    {% elif notification.notification_type == 'task_due_soon' %}
+                                                        <i class="fas fa-clock"></i>
+                                                    {% else %}
+                                                        <i class="fas fa-info-circle"></i>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-7">
+                                                <div class="ms-3">
+                                                    <h6 class="mb-2 {% if not notification.is_read %}fw-bold{% endif %}">
+                                                        {{ notification.title }}
+                                                    </h6>
+                                                    <p class="mb-2 text-muted">{{ notification.message }}</p>
+                                                    <div class="d-flex align-items-center">
+                                                        <small class="text-muted me-3">
+                                                            <i class="fas fa-calendar-alt me-1"></i>
+                                                            {{ notification.created_at|date:"d.m.Y H:i" }}
+                                                        </small>
+                                                        {% if notification.sent_via_telegram %}
+                                                            <span class="badge bg-info me-2">
+                                                                <i class="fab fa-telegram-plane me-1"></i>
+                                                                Telegram
+                                                            </span>
+                                                        {% endif %}
+                                                        {% if notification.task_id %}
+                                                            <a href="#" onclick="viewTask({{ notification.task_id }})" class="btn btn-sm btn-outline-primary">
+                                                                <i class="fas fa-external-link-alt me-1"></i>
+                                                                Перейти к задаче
+                                                            </a>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4 text-end">
+                                                <div class="d-flex flex-column align-items-end">
+                                                    {% if not notification.is_read %}
+                                                        <button class="btn btn-success btn-sm btn-custom mb-2" 
+                                                                onclick="markAsRead({{ notification.id }})">
+                                                            <i class="fas fa-check me-1"></i>
+                                                            Отметить прочитанным
+                                                        </button>
+                                                        <span class="badge bg-warning">
+                                                            <i class="fas fa-circle me-1"></i>
+                                                            Новое
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-success mb-2">
+                                                            <i class="fas fa-check me-1"></i>
+                                                            Прочитано
+                                                        </span>
+                                                        <small class="text-muted">
+                                                            {{ notification.read_at|date:"d.m.Y H:i" }}
+                                                        </small>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash"></i>
+                            <h4>Уведомлений пока нет</h4>
+                            <p>Когда вам будут назначены задачи или появятся важные события, они отобразятся здесь.</p>
+                            <button class="btn btn-primary btn-custom" onclick="refreshNotifications()">
+                                <i class="fas fa-sync-alt me-2"></i>
+                                Обновить
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentFilter = 'all';
+
+function markAsRead(notificationId) {
+    fetch(`/notifications/api/notifications/${notificationId}/read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Обновляем UI
+            const notificationItem = document.querySelector(`[data-notification-id="${notificationId}"]`);
+            if (notificationItem) {
+                notificationItem.classList.remove('unread');
+                notificationItem.classList.add('read');
+                notificationItem.setAttribute('data-is-read', 'true');
+                
+                const button = notificationItem.querySelector('button');
+                if (button) {
+                    button.outerHTML = `
+                        <span class="badge bg-success mb-2">
+                            <i class="fas fa-check me-1"></i>
+                            Прочитано
+                        </span>
+                    `;
+                }
+                
+                const title = notificationItem.querySelector('h6');
+                if (title) {
+                    title.classList.remove('fw-bold');
+                }
+                
+                const newBadge = notificationItem.querySelector('.badge.bg-warning');
+                if (newBadge) {
+                    newBadge.remove();
+                }
+            }
+            updateStats();
+            updateNotificationBadge();
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function markAllAsRead() {
+    fetch('/notifications/api/notifications/read-all/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Обновляем все уведомления
+            document.querySelectorAll('.notification-item').forEach(item => {
+                item.classList.remove('unread');
+                item.classList.add('read');
+                item.setAttribute('data-is-read', 'true');
+                
+                const button = item.querySelector('button');
+                if (button) {
+                    button.outerHTML = `
+                        <span class="badge bg-success mb-2">
+                            <i class="fas fa-check me-1"></i>
+                            Прочитано
+                        </span>
+                    `;
+                }
+                
+                const title = item.querySelector('h6');
+                if (title) {
+                    title.classList.remove('fw-bold');
+                }
+                
+                const newBadge = item.querySelector('.badge.bg-warning');
+                if (newBadge) {
+                    newBadge.remove();
+                }
+            });
+            updateStats();
+            updateNotificationBadge();
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+
+function refreshNotifications() {
+    location.reload();
+}
+
+function viewTask(taskId) {
+    // Переход к задаче (можно реализовать позже)
+    alert(`Переход к задаче ${taskId}`);
+}
+
+function filterNotifications(filter) {
+    currentFilter = filter;
+    
+    // Обновляем активную кнопку
+    document.querySelectorAll('.btn-group button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Фильтруем уведомления
+    const notifications = document.querySelectorAll('.notification-item');
+    notifications.forEach(item => {
+        const isRead = item.getAttribute('data-is-read') === 'true';
+        
+        switch(filter) {
+            case 'all':
+                item.style.display = 'block';
+                break;
+            case 'unread':
+                item.style.display = isRead ? 'none' : 'block';
+                break;
+            case 'read':
+                item.style.display = isRead ? 'block' : 'none';
+                break;
+        }
+    });
+}
+
+function updateStats() {
+    const totalItems = document.querySelectorAll('.notification-item').length;
+    const unreadItems = document.querySelectorAll('.notification-item[data-is-read="false"]').length;
+    const readItems = totalItems - unreadItems;
+    
+    document.getElementById('total-count').textContent = totalItems;
+    document.getElementById('unread-count').textContent = unreadItems;
+    document.getElementById('read-count').textContent = readItems;
+}
+
+function updateNotificationBadge() {
+    const unreadCount = document.querySelectorAll('.notification-item[data-is-read="false"]').length;
+    const badge = document.getElementById('notification-badge');
+    if (badge) {
+        badge.textContent = unreadCount;
+        if (unreadCount === 0) {
+            badge.style.display = 'none';
+        } else {
+            badge.style.display = 'inline-block';
+        }
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Обновляем время последнего обновления
+document.getElementById('last-update-time').textContent = new Date().toLocaleTimeString();
+
+// Инициализация
+document.addEventListener('DOMContentLoaded', function() {
+    updateStats();
+    updateNotificationBadge();
+});
+</script>
+{% endblock %}
